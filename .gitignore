@@ -1,0 +1,13 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Raw data and SQLite database (large/local)
+data/raw/*.csv
+data/processed/*.db
+data/processed/*.csv
+
+# IDE
+.vscode/

@@ -1,0 +1,43 @@
+# Configuration for NYC 311 Service Request Case Analysis & Duplicate Detection.
+# Keeping paths and thresholds here avoids hard-coding magic values in Python or SQL.
+
+[paths]
+raw_csv = "data/raw/311.csv"
+db_path = "data/processed/311.db"
+processed_dir = "data/processed"
+reports_dir = "reports"
+sql_dir = "sql"
+
+[ingest]
+# Round coordinates to 3 decimal places (~111 m N/S, ~85 m E/W in NYC) to
+# reduce GPS jitter and protect exact household-level privacy while keeping block precision.
+coord_decimals = 3
+# Chunk size when reading 100k-200k rows so memory usage stays predictable.
+chunk_size = 50000
+
+[quality]
+# Report path for SQL-driven data-quality checks.
+report_file = "reports/data_quality.md"
+
+[analysis]
+# Quantiles computed for resolution time (hours). Median + P90 resist long-tail skew.
+quantiles = [0.50, 0.90]
+# Minimum case count to show a complaint type in agency/type breakdowns (reduces noisy tiny groups).
+min_group_cases = 20
+
+[duplicates]
+# Default rule thresholds: same complaint_type, rounded coords within max_distance_meters,
+# and created_date within time_window_hours.
+time_window_hours = 24.0
+max_distance_meters = 150.0
+# Candidate sensitivity runs shown in Step 5 comparison table: [time_window_hours, max_distance_meters].
+sensitivity_grid = [
+  [12.0, 50.0],
+  [24.0, 150.0],
+  [48.0, 300.0],
+]
+# Random sample size exported for manual precision labeling.
+eval_sample_size = 50
+random_seed = 42
+review_csv = "reports/duplicate_review.csv"
+pairs_csv = "data/processed/duplicate_pairs.csv"
